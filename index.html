@@ -4,296 +4,431 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI ပုံပြင်ပြောသူ Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c5cff'/%3E%3Cstop offset='100%25' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%230b1224'/%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Cpath d='M16 42V26c0-8.8 7.2-16 16-16s16 7.2 16 16v16' fill='none' stroke='url(%23g)' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M22 36v8M32 24v24M42 32v14' stroke='%23f8fafc' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #0b0e1a;
-      --panel: #13182b;
-      --panel-2: #1a213b;
-      --text: #eef2ff;
-      --muted: #9aa5c7;
+      --bg: #070b18;
+      --panel: #0f172a;
+      --panel-2: #16203a;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
       --accent: #7c5cff;
       --accent-2: #22d3ee;
-      --border: rgba(255, 255, 255, 0.14);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #fb7185;
     }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Noto Sans Myanmar", sans-serif;
-      background: radial-gradient(circle at top, #1b1840, var(--bg) 60%);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(124, 92, 255, 0.22), transparent 42%),
+        radial-gradient(circle at 85% 0%, rgba(34, 211, 238, 0.14), transparent 38%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px;
     }
-    .wrap {
-      max-width: 780px;
+
+    .app {
+      max-width: 720px;
       margin: 0 auto;
-      display: grid;
-      gap: 14px;
+      padding: 16px 14px 56px;
     }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-    }
-    .header {
+
+    .topbar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-    }
-    h1 {
-      margin: 0;
-      font-size: 1.2rem;
-      line-height: 1.35;
-    }
-    .sub {
-      color: var(--muted);
-      font-size: 0.85rem;
-      margin-top: 2px;
-    }
-    label {
-      display: block;
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    textarea, select, input {
-      width: 100%;
-      background: var(--panel-2);
-      color: var(--text);
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.95rem;
-      font-family: inherit;
-      line-height: 1.5;
+      border-radius: 18px;
+      padding: 12px 14px;
+      position: sticky;
+      top: 10px;
+      z-index: 20;
     }
-    textarea { min-height: 165px; line-height: 1.75; resize: vertical; }
-    .row {
+
+    .brand {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
+      align-items: center;
+      gap: 11px;
     }
-    button {
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(124, 92, 255, 0.22), rgba(34, 211, 238, 0.16));
+      border: 1px solid rgba(124, 92, 255, 0.55);
+      box-shadow: 0 0 18px rgba(124, 92, 255, 0.28);
+      flex-shrink: 0;
+    }
+    .logo svg {
+      width: 30px;
+      height: 30px;
+      display: block;
+    }
+    .brand h1 { font-size: 15px; margin: 0; letter-spacing: 0.01em; }
+    .brand p { font-size: 11px; color: var(--muted); margin: 2px 0 0; }
+
+    .btn {
+      border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
-      border: 1px solid var(--border);
+      padding: 10px 14px;
       border-radius: 12px;
-      padding: 11px 14px;
-      min-height: 44px;
-      line-height: 1.25;
-      font-size: 0.92rem;
-      cursor: pointer;
-      white-space: nowrap;
-      flex: 1 1 auto;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    button.primary {
-      background: linear-gradient(135deg, var(--accent), #5b8def);
-      border: none;
+      font-size: 13px;
       font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
     }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), #5b46f6);
+      border-color: transparent;
+    }
+    .btn.ghost { background: transparent; }
+    .btn.ok { background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.4); color: #86efac; }
+
+    .card {
+      margin-top: 14px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+    }
+
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+    .chip {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chip.active { color: var(--text); border-color: var(--accent); background: rgba(124, 92, 255, 0.22); }
+
+    textarea, input, select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    textarea:focus, input:focus, select:focus { border-color: var(--accent-2); }
+    textarea { min-height: 150px; line-height: 1.75; resize: vertical; }
+
+    .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .ambient-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+
     .status {
-      font-size: 0.88rem;
-      color: var(--accent-2);
       margin-top: 10px;
-      min-height: 1.4em;
+      font-size: 12.5px;
       line-height: 1.5;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.7);
+      border: 1px solid var(--border);
+      color: var(--accent-2);
     }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .hidden { display: none; }
-    .lines {
+    .status.warn { color: #fde68a; border-color: rgba(245, 158, 11, 0.35); }
+    .status.err { color: #fda4af; border-color: rgba(251, 113, 133, 0.4); }
+
+    .karaoke {
+      margin-top: 12px;
       display: grid;
       gap: 8px;
-      margin-top: 12px;
     }
     .line {
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(255,255,255,0.04);
-      color: var(--muted);
-      font-size: 0.95rem;
-      line-height: 1.7;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(22, 32, 58, 0.55);
+      border: 1px solid transparent;
+      line-height: 1.8;
+      font-size: 15px;
+      color: #cbd5e1;
     }
     .line.active {
-      background: rgba(124, 92, 255, 0.24);
-      color: var(--text);
-      border-left: 3px solid var(--accent-2);
+      background: rgba(124, 92, 255, 0.25);
+      border-color: rgba(124, 92, 255, 0.7);
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(124, 92, 255, 0.25);
     }
+
+    .drawer {
+      margin-top: 14px;
+      display: none;
+    }
+    .drawer.open { display: block; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .key-wrap { display: flex; gap: 8px; }
+    .hint { font-size: 11.5px; color: var(--muted); margin-top: 5px; line-height: 1.5; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card header">
-      <div>
-        <h1>AI ပုံပြင်ပြောသူ Studio</h1>
-        <div class="sub">ကိုယ်ပိုင် Web — minkololchinta55-byte</div>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="studioGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#a78bfa" />
+                <stop offset="55%" stop-color="#7c5cff" />
+                <stop offset="100%" stop-color="#22d3ee" />
+              </linearGradient>
+            </defs>
+            <path d="M14 44V26C14 16.0589 22.0589 8 32 8C41.9411 8 50 16.0589 50 26V44" stroke="url(#studioGrad)" stroke-width="4.2" stroke-linecap="round" />
+            <rect x="20" y="34" width="5" height="14" rx="2.5" fill="#22d3ee" />
+            <rect x="29.5" y="21" width="5" height="30" rx="2.5" fill="#f8fafc" />
+            <rect x="39" y="29" width="5" height="19" rx="2.5" fill="#c4b5fd" />
+            <circle cx="52" cy="14" r="4" fill="#22d3ee" />
+          </svg>
+        </div>
+        <div>
+          <h1>AI ပုံပြင်ပြောသူ Studio</h1>
+          <p id="engineBadge">Engine: Ready</p>
+        </div>
       </div>
-      <button id="toggleSettings" type="button" style="flex:0 0 auto;">ဆက်တင်များ</button>
+      <button class="btn" id="toggleSettingsBtn">ဆက်တင်များ</button>
     </div>
 
     <div class="card">
-      <div class="grid-2" style="margin-top:0;">
-        <div>
-          <label for="genre">ဇာတ်လမ်းအမျိုးအစား</label>
-          <select id="genre">
-            <option value="အိပ်ရာဝင်ပုံပြင်">အိပ်ရာဝင်ပုံပြင်</option>
-            <option value="လျှို့ဝှက်ဆန်းကြယ်">လျှို့ဝှက်ဆန်းကြယ်</option>
-            <option value="စွန့်စားခန်း">စွန့်စားခန်း</option>
-            <option value="အချစ်နှင့် အမှတ်တရ">အချစ်နှင့် အမှတ်တရ</option>
-          </select>
-        </div>
-        <div>
-          <label for="topic">ဇာတ်လမ်းခေါင်းစဉ် / အကြောင်းအရာ</label>
-          <input id="topic" type="text" placeholder="ဥပမာ: မိုးညက လက်ဖက်ရည်ဆိုင်" />
-        </div>
+      <div class="chips" id="sampleChips"></div>
+      <textarea id="storyInput" placeholder="မြန်မာပုံပြင် သို့မဟုတ် ဇာတ်လမ်းကို ဒီမှာ ရေးပါ..."></textarea>
+
+      <div class="controls">
+        <button class="btn primary" id="playBtn">ဖတ်မည်</button>
+        <button class="btn" id="pauseBtn">ခဏရပ်</button>
+        <button class="btn" id="stopBtn">ရပ်မည်</button>
       </div>
-      <div class="row">
-        <button id="genBtn" type="button">Gemini ဖြင့် ဇာတ်လမ်းရေးမည်</button>
+
+      <div class="ambient-grid">
+        <button class="btn ghost" data-amb="rain">မိုးသံ</button>
+        <button class="btn ghost" data-amb="wind">လေသံ</button>
+        <button class="btn ghost" data-amb="pad">ညင်သာ Pad</button>
       </div>
+
+      <div class="row" style="margin-top: 10px;">
+        <button class="btn ok" id="testOneBtn">၁ ကြောင်း စမ်းဖတ် (Credit ချွေတာ)</button>
+        <button class="btn ghost" id="genGeminiBtn">Gemini နဲ့ ပုံပြင်ဖန်တီး</button>
+      </div>
+
+      <div class="status" id="statusBox">အဆင်သင့် ဖြစ်ပါပြီ။</div>
+      <div class="karaoke" id="karaokeBox"></div>
     </div>
 
-    <div class="card">
-      <label for="storyText">ဇာတ်လမ်းစာသား</label>
-      <textarea id="storyText">မိုးစက်လေးတွေ တဖျောက်ဖျောက်ကျနေတဲ့ ညတစ်ညမှာ လမ်းမီးရောင်အောက်က လက်ဖက်ရည်ဆိုင်လေးထဲမှာ လူငယ်လေးတစ်ယောက် ထိုင်နေတယ်။ သူ့ရှေ့က စာအုပ်ဟောင်းလေးကို ဖွင့်လိုက်တဲ့အခါ အတိတ်က အမှတ်တရတွေက အသံတစ်ခုလို ပြန်ပေါ်လာခဲ့တယ်။</textarea>
+    <div class="card drawer" id="settingsDrawer">
+      <h3 style="margin: 0 0 12px; font-size: 15px;">ဆက်တင်များ</h3>
+
+      <div class="field">
+        <label>Voice Engine</label>
+        <select id="voiceEngine">
+          <option value="auto">Auto (ElevenLabs → Browser / Chime)</option>
+          <option value="elevenlabs">ElevenLabs API (Strict — Fallback မလုပ်)</option>
+          <option value="browser">Browser Speech Synthesis</option>
+          <option value="chime">Web Audio Chime Narrator</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>ElevenLabs API Key</label>
+        <div class="key-wrap">
+          <input type="password" id="elevenKey" placeholder="sk_... သို့မဟုတ် xi_..." autocomplete="off" />
+          <button class="btn" id="toggleKeyBtn" type="button">ပြ</button>
+        </div>
+        <div class="hint">Permission မှာ <b>Text to Speech</b> ဖွင့်ထားရပါမယ်။ Space ပါရင် အလိုအလျောက် ဖြတ်ပေးပါတယ်။</div>
+      </div>
+
+      <div class="field">
+        <label>ElevenLabs Voice ID</label>
+        <input type="text" id="elevenVoiceId" placeholder="ဥပမာ- iVgPajuJVRcwANqbWd1l" />
+      </div>
+
+      <div class="field">
+        <label>ElevenLabs Model</label>
+        <select id="elevenModel">
+          <option value="eleven_multilingual_v2">eleven_multilingual_v2 (မြန်မာစာအတွက် အကောင်းဆုံး)</option>
+          <option value="eleven_turbo_v2_5">eleven_turbo_v2_5 (မြန်ဆန် / Credit သက်သာ)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Gemini API Key (Optional — Story Generator)</label>
+        <input type="password" id="geminiKey" placeholder="AIza..." autocomplete="off" />
+      </div>
 
       <div class="row">
-        <button id="playBtn" class="primary" type="button">ဖတ်မည်</button>
-        <button id="pauseBtn" type="button">ခေတ္တရပ်</button>
-        <button id="stopBtn" type="button">ရပ်မည်</button>
-        <button id="ambientBtn" type="button">မိုးသံ</button>
-      </div>
-      <div id="status" class="status">အဆင်သင့် ဖြစ်ပါပြီ။</div>
-      <div id="lines" class="lines"></div>
-    </div>
-
-    <div id="settingsCard" class="card hidden">
-      <div class="grid-2" style="margin-top:0;">
-        <div>
-          <label for="provider">Voice Engine</label>
-          <select id="provider">
-            <option value="auto">Auto (Browser Voice + Chime)</option>
-            <option value="elevenlabs">ElevenLabs API</option>
-          </select>
-        </div>
-        <div>
-          <label for="voiceId">ElevenLabs Voice ID</label>
-          <input id="voiceId" type="text" placeholder="ဥပမာ: 21m00Tcm4TlvDq8ikWAM" />
-        </div>
-      </div>
-      <div class="grid-2">
-        <div>
-          <label for="elevenKey">ElevenLabs API Key</label>
-          <input id="elevenKey" type="password" placeholder="ElevenLabs API Key" />
-        </div>
-        <div>
-          <label for="geminiKey">Gemini API Key (ဇာတ်လမ်းရေးရန်)</label>
-          <input id="geminiKey" type="password" placeholder="AIza..." />
-        </div>
-      </div>
-      <div class="row">
-        <button id="saveSettings" class="primary" type="button">ဆက်တင် သိမ်းမည်</button>
+        <button class="btn primary" id="saveSettingsBtn">ဆက်တင် သိမ်းမည်</button>
+        <button class="btn ghost" id="clearKeyBtn">Key ရှင်းမည်</button>
       </div>
     </div>
   </div>
 
   <script>
-    const storyEl = document.getElementById("storyText");
-    const linesEl = document.getElementById("lines");
-    const statusEl = document.getElementById("status");
-    const settingsCard = document.getElementById("settingsCard");
-    const providerEl = document.getElementById("provider");
-    const elevenKeyEl = document.getElementById("elevenKey");
-    const geminiKeyEl = document.getElementById("geminiKey");
-    const voiceIdEl = document.getElementById("voiceId");
-    const genreEl = document.getElementById("genre");
-    const topicEl = document.getElementById("topic");
+    const SAMPLES = [
+      {
+        title: "မိုးည လက်ဖက်ရည်ဆိုင်",
+        text: "မိုးစက်လေးတွေ တဖျောက်ဖျောက်ကျနေတဲ့ ညတစ်ညမှာ လမ်းမီးရောင်အောက်က လက်ဖက်ရည်ဆိုင်လေးထဲမှာ လူငယ်လေးတစ်ယောက် ထိုင်နေတယ်။ သူ့ရှေ့က စာအုပ်ဟောင်းလေးကို ဖွင့်လိုက်တဲ့အခါ အတိတ်က အမှတ်တရတွေက အသံတစ်ခုလို ပြန်ပေါ်လာခဲ့တယ်။"
+      },
+      {
+        title: "တောင်ပေါ် ခရီးသည်",
+        text: "မနက်ခင်း မြူခိုးတွေကြားမှာ ခေါင်းလောင်းသံလေးတစ်ချက် ထွက်ပေါ်လာတယ်။ ခရီးသည်ဟာ ခရီးဆောင်အိတ်ကို တင်းတင်းဆုပ်ရင်း မျှော်လင့်ချက်အသစ်နဲ့ ရှေ့ဆက်လျှောက်ခဲ့တယ်။"
+      }
+    ];
 
-    let audioCtx = null;
-    let ambientNode = null;
-    let currentAudio = null;
-    let isStopped = false;
-
-    const saved = JSON.parse(localStorage.getItem("ai_story_studio_v2") || "{}");
-    if (saved.provider) providerEl.value = saved.provider;
-    if (saved.elevenKey) elevenKeyEl.value = saved.elevenKey;
-    if (saved.geminiKey) geminiKeyEl.value = saved.geminiKey;
-    if (saved.voiceId) voiceIdEl.value = saved.voiceId;
-
-    document.getElementById("toggleSettings").onclick = () => {
-      settingsCard.classList.toggle("hidden");
+    const STORAGE_KEY = "burmese_story_studio_v2";
+    const state = {
+      settings: {
+        engine: "auto",
+        elevenKey: "",
+        elevenVoiceId: "iVgPajuJVRcwANqbWd1l",
+        elevenModel: "eleven_multilingual_v2",
+        geminiKey: ""
+      },
+      playing: false,
+      paused: false,
+      stopFlag: false,
+      audioCtx: null,
+      ambient: { rain: false, wind: false, pad: false, nodes: {} },
+      currentAudio: null
     };
 
-    document.getElementById("saveSettings").onclick = () => {
-      localStorage.setItem("ai_story_studio_v2", JSON.stringify({
-        provider: providerEl.value,
-        elevenKey: elevenKeyEl.value.trim(),
-        geminiKey: geminiKeyEl.value.trim(),
-        voiceId: voiceIdEl.value.trim()
-      }));
-      statusEl.textContent = "ဆက်တင်များ သိမ်းဆည်းပြီးပါပြီ။";
-    };
+    const $ = (id) => document.getElementById(id);
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) Object.assign(state.settings, JSON.parse(raw));
+      } catch (_) {}
+      $("voiceEngine").value = state.settings.engine;
+      $("elevenKey").value = state.settings.elevenKey;
+      $("elevenVoiceId").value = state.settings.elevenVoiceId;
+      $("elevenModel").value = state.settings.elevenModel;
+      $("geminiKey").value = state.settings.geminiKey;
+      updateBadge();
+    }
+
+    function saveSettings() {
+      state.settings.engine = $("voiceEngine").value;
+      state.settings.elevenKey = ($("elevenKey").value || "").trim().replace(/\s+/g, "");
+      state.settings.elevenVoiceId = ($("elevenVoiceId").value || "").trim();
+      state.settings.elevenModel = $("elevenModel").value;
+      state.settings.geminiKey = ($("geminiKey").value || "").trim();
+      $("elevenKey").value = state.settings.elevenKey;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.settings));
+      updateBadge();
+      setStatus("ဆက်တင်များ သိမ်းပြီးပါပြီ။", "ok");
+    }
+
+    function updateBadge() {
+      const hasKey = Boolean(state.settings.elevenKey);
+      $("engineBadge").textContent = `Engine: ${state.settings.engine.toUpperCase()} · Key: ${hasKey ? "SET" : "NONE"}`;
+    }
+
+    function setStatus(msg, mode = "info") {
+      const box = $("statusBox");
+      box.textContent = msg;
+      box.className = "status" + (mode === "warn" ? " warn" : mode === "err" ? " err" : "");
+    }
 
     function splitSentences(text) {
       return text
-        .split(/(?<=[။.!?])\s+|\n+/)
-        .map(s => s.trim())
+        .split(/(?<=[။။|।\.!\?\n])/)
+        .map((s) => s.trim())
         .filter(Boolean);
     }
 
-    function renderLines(sentences, activeIndex = -1) {
-      linesEl.innerHTML = sentences.map((s, i) =>
-        `<div class="line ${i === activeIndex ? "active" : ""}">${s}</div>`
-      ).join("");
+    function renderKaraoke(lines, activeIdx = -1) {
+      const box = $("karaokeBox");
+      box.innerHTML = "";
+      lines.forEach((line, i) => {
+        const div = document.createElement("div");
+        div.className = "line" + (i === activeIdx ? " active" : "");
+        div.textContent = line;
+        box.appendChild(div);
+      });
     }
 
-    function stopAll() {
-      isStopped = true;
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      if (currentAudio) {
-        currentAudio.pause();
-        currentAudio = null;
+    function ensureAudioCtx() {
+      if (!state.audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        state.audioCtx = new Ctx();
       }
-      renderLines(splitSentences(storyEl.value), -1);
-      statusEl.textContent = "ရပ်တန့်ထားပါသည်။";
+      if (state.audioCtx.state === "suspended") state.audioCtx.resume();
+      return state.audioCtx;
     }
 
-    document.getElementById("stopBtn").onclick = stopAll;
+    function toggleAmbient(type, btn) {
+      const ctx = ensureAudioCtx();
+      const active = !state.ambient[type];
+      state.ambient[type] = active;
+      btn.classList.toggle("active", active);
 
-    document.getElementById("pauseBtn").onclick = () => {
-      if (currentAudio) {
-        if (!currentAudio.paused) {
-          currentAudio.pause();
-          statusEl.textContent = "ခေတ္တရပ်ထားပါသည်။";
-        } else {
-          currentAudio.play();
-          statusEl.textContent = "ဆက်လက်ဖတ်နေပါသည်။";
+      if (!active) {
+        const node = state.ambient.nodes[type];
+        if (node) {
+          try { node.stop(); } catch (_) {}
+          try { node.disconnect(); } catch (_) {}
+          delete state.ambient.nodes[type];
         }
         return;
       }
-      if ("speechSynthesis" in window) {
-        if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
-          window.speechSynthesis.pause();
-          statusEl.textContent = "ခေတ္တရပ်ထားပါသည်။";
-        } else if (window.speechSynthesis.paused) {
-          window.speechSynthesis.resume();
-          statusEl.textContent = "ဆက်လက်ဖတ်နေပါသည်။";
-        }
-      }
-    };
 
-    async function speakElevenLabs(text, apiKey, voiceId) {
-      const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
+      if (type === "pad") {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 174;
+        gain.gain.value = 0.03;
+        osc.connect(gain).connect(ctx.destination);
+        osc.start();
+        state.ambient.nodes.pad = osc;
+      } else {
+        const bufferSize = ctx.sampleRate * 2;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = type === "rain" ? white * 0.12 : (last = (last + 0.02 * white) / 1.02) * 0.4;
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.loop = true;
+        const filter = ctx.createBiquadFilter();
+        filter.type = type === "rain" ? "bandpass" : "lowpass";
+        filter.frequency.value = type === "rain" ? 1200 : 380;
+        const gain = ctx.createGain();
+        gain.gain.value = 0.16;
+        src.connect(filter).connect(gain).connect(ctx.destination);
+        src.start();
+        state.ambient.nodes[type] = src;
+      }
+    }
+
+    async function speakElevenLabs(text) {
+      const apiKey = state.settings.elevenKey;
+      const voiceId = state.settings.elevenVoiceId || "iVgPajuJVRcwANqbWd1l";
+      if (!apiKey) throw new Error("ElevenLabs API Key မထည့်ရသေးပါ။");
+
+      const url = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`;
+      const res = await fetch(url, {
         method: "POST",
         headers: {
           "xi-api-key": apiKey,
@@ -302,152 +437,203 @@
         },
         body: JSON.stringify({
           text,
-          model_id: "eleven_multilingual_v2"
+          model_id: state.settings.elevenModel,
+          voice_settings: { stability: 0.5, similarity_boost: 0.75 }
         })
       });
-      if (!res.ok) throw new Error("ElevenLabs error " + res.status);
+
+      if (!res.ok) {
+        let detail = "";
+        try {
+          const j = await res.json();
+          detail = j?.detail?.message || JSON.stringify(j);
+        } catch (_) {
+          detail = await res.text();
+        }
+        throw new Error(`HTTP ${res.status}: ${detail.slice(0, 140)}`);
+      }
+
       const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      currentAudio = new Audio(url);
+      const audioUrl = URL.createObjectURL(blob);
       await new Promise((resolve, reject) => {
-        currentAudio.onended = resolve;
-        currentAudio.onerror = reject;
-        currentAudio.play().catch(reject);
+        const audio = new Audio(audioUrl);
+        state.currentAudio = audio;
+        audio.onended = () => { URL.revokeObjectURL(audioUrl); resolve(); };
+        audio.onerror = () => { URL.revokeObjectURL(audioUrl); reject(new Error("Audio playback error")); };
+        audio.play().catch(reject);
       });
-      URL.revokeObjectURL(url);
-      currentAudio = null;
     }
 
     function speakBrowser(text) {
       return new Promise((resolve) => {
-        if (!("speechSynthesis" in window)) return resolve(false);
-        const voices = window.speechSynthesis.getVoices();
-        const myVoice = voices.find(v => /my|burmese/i.test(v.lang) || /my|burmese/i.test(v.name));
-        if (!myVoice) return resolve(false);
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.voice = myVoice;
-        utter.lang = myVoice.lang;
-        utter.onend = () => resolve(true);
-        utter.onerror = () => resolve(false);
-        window.speechSynthesis.speak(utter);
+        if (!("speechSynthesis" in window)) return resolve();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "my-MM";
+        u.onend = resolve;
+        u.onerror = resolve;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
       });
     }
 
-    function playGentleChime(ms = 900) {
+    function speakChime() {
       return new Promise((resolve) => {
-        try {
-          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.value = 392;
-          gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.04, audioCtx.currentTime + 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + ms / 1000);
-          osc.connect(gain).connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + ms / 1000);
-          setTimeout(resolve, ms);
-        } catch {
-          setTimeout(resolve, ms);
-        }
+        const ctx = ensureAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = 528;
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.7);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.72);
+        setTimeout(resolve, 750);
       });
     }
 
-    document.getElementById("playBtn").onclick = async () => {
-      stopAll();
-      isStopped = false;
-      const sentences = splitSentences(storyEl.value);
-      if (!sentences.length) return;
+    async function waitIfPaused() {
+      while (state.paused && !state.stopFlag) {
+        await new Promise((r) => setTimeout(r, 120));
+      }
+    }
 
-      const provider = providerEl.value;
-      const apiKey = elevenKeyEl.value.trim();
-      const voiceId = voiceIdEl.value.trim() || "21m00Tcm4TlvDq8ikWAM";
+    async function playLines(lines) {
+      stopPlayback();
+      state.playing = true;
+      state.stopFlag = false;
+      renderKaraoke(lines, 0);
 
-      for (let i = 0; i < sentences.length; i++) {
-        if (isStopped) break;
-        renderLines(sentences, i);
-        statusEl.textContent = `ဖတ်နေသည် (${i + 1}/${sentences.length})...`;
+      const engine = state.settings.engine;
 
-        if (provider === "elevenlabs" && apiKey) {
+      for (let i = 0; i < lines.length; i++) {
+        if (state.stopFlag) break;
+        await waitIfPaused();
+        if (state.stopFlag) break;
+
+        renderKaraoke(lines, i);
+        const line = lines[i];
+
+        if (engine === "elevenlabs") {
           try {
-            await speakElevenLabs(sentences[i], apiKey, voiceId);
-            continue;
-          } catch {
-            statusEl.textContent = "ElevenLabs မရသေးပါ — Auto သို့ ပြောင်းနေသည်...";
+            setStatus(`ElevenLabs ဖြင့် ဖတ်နေသည် (${i + 1}/${lines.length})...`);
+            await speakElevenLabs(line);
+          } catch (err) {
+            setStatus(`ElevenLabs Error (${err.message}) — Strict mode ဖြစ်၍ ရပ်ထားသည်။`, "err");
+            break;
           }
-        }
-
-        const usedBrowser = await speakBrowser(sentences[i]);
-        if (!usedBrowser && !isStopped) {
-          statusEl.textContent = "မြန်မာ Voice Pack မရှိသေးပါ — Chime Mode ဖြင့် ပြနေသည်...";
-          await playGentleChime(Math.min(2200, Math.max(900, sentences[i].length * 35)));
+        } else if (engine === "auto") {
+          try {
+            setStatus(`ElevenLabs ဖြင့် ဖတ်နေသည် (${i + 1}/${lines.length})...`);
+            await speakElevenLabs(line);
+          } catch (err) {
+            setStatus(`ElevenLabs မရသေးပါ (${err.message}) – Auto သို့ ပြောင်းနေသည်...`, "warn");
+            await speakBrowser(line);
+          }
+        } else if (engine === "browser") {
+          setStatus(`Browser Speech ဖြင့် ဖတ်နေသည် (${i + 1}/${lines.length})...`);
+          await speakBrowser(line);
+        } else {
+          setStatus(`Chime Narrator (${i + 1}/${lines.length})...`);
+          await speakChime();
         }
       }
 
-      if (!isStopped) {
-        renderLines(sentences, -1);
-        statusEl.textContent = "ဖတ်ပြီးပါပြီ။";
-      }
-    };
+      state.playing = false;
+      state.paused = false;
+    }
 
-    document.getElementById("genBtn").onclick = async () => {
-      const key = geminiKeyEl.value.trim();
+    function stopPlayback() {
+      state.stopFlag = true;
+      state.paused = false;
+      state.playing = false;
+      if (state.currentAudio) {
+        try { state.currentAudio.pause(); } catch (_) {}
+        state.currentAudio = null;
+      }
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+      setStatus("ရပ်ထားပါသည်။");
+    }
+
+    async function generateGeminiStory() {
+      const key = state.settings.geminiKey;
       if (!key) {
-        settingsCard.classList.remove("hidden");
-        statusEl.textContent = "ဆက်တင်များထဲမှာ Gemini API Key ထည့်ပေးပါ။";
+        setStatus("Gemini API Key ကို ဆက်တင်များထဲမှာ အရင်ထည့်ပါ။", "warn");
         return;
       }
-      statusEl.textContent = "Gemini ဖြင့် ဇာတ်လမ်းရေးနေပါသည်...";
-      const prompt = `မြန်မာဘာသာဖြင့် ${genreEl.value} ဇာတ်လမ်းတိုတစ်ပုဒ် ရေးပေးပါ။ ခေါင်းစဉ်/အကြောင်းအရာ: ${topicEl.value.trim() || "ညမိုးရွာထဲက ခရီးသွား"}။ စာပိုဒ် ၃-၄ ပိုဒ်ခန့်၊ နားထောင်ကောင်းအောင် ရေးပါ။`;
+      setStatus("Gemini နဲ့ မြန်မာပုံပြင် ဖန်တီးနေသည်...");
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-        });
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: "ညင်သာပြီး စိတ်ဝင်စားဖွယ် မြန်မာပုံပြင်တို (၃ ကြောင်းခန့်) ရေးပေးပါ။" }] }]
+            })
+          }
+        );
         const data = await res.json();
         const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!text) throw new Error("No text");
-        storyEl.value = text.trim();
-        renderLines(splitSentences(storyEl.value), -1);
-        statusEl.textContent = "ဇာတ်လမ်း ရေးပြီးပါပြီ။";
-      } catch {
-        statusEl.textContent = "Gemini API Key သို့မဟုတ် ကွန်ရက်ကို ပြန်စစ်ပေးပါ။";
+        if (!text) throw new Error("Response empty");
+        $("storyInput").value = text.trim();
+        const lines = splitSentences($("storyInput").value);
+        renderKaraoke(lines, -1);
+        setStatus("ပုံပြင်အသစ် ရပါပြီ။");
+      } catch (e) {
+        setStatus(`Gemini Error: ${e.message}`, "err");
       }
+    }
+
+    // Init UI
+    const chipsBox = $("sampleChips");
+    SAMPLES.forEach((s, idx) => {
+      const chip = document.createElement("button");
+      chip.className = "chip" + (idx === 0 ? " active" : "");
+      chip.textContent = s.title;
+      chip.onclick = () => {
+        document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        $("storyInput").value = s.text;
+        renderKaraoke(splitSentences(s.text), -1);
+      };
+      chipsBox.appendChild(chip);
+    });
+
+    $("toggleSettingsBtn").onclick = () => $("settingsDrawer").classList.toggle("open");
+    $("toggleKeyBtn").onclick = () => {
+      const inp = $("elevenKey");
+      inp.type = inp.type === "password" ? "text" : "password";
     };
-
-    document.getElementById("ambientBtn").onclick = () => {
-      if (ambientNode) {
-        ambientNode.stop();
-        ambientNode = null;
-        statusEl.textContent = "မိုးသံ ပိတ်လိုက်ပါပြီ။";
-        return;
-      }
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      const bufferSize = audioCtx.sampleRate * 2;
-      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-
-      const src = audioCtx.createBufferSource();
-      src.buffer = buffer;
-      src.loop = true;
-
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.value = 900;
-
-      const gain = audioCtx.createGain();
-      gain.gain.value = 0.05;
-
-      src.connect(filter).connect(gain).connect(audioCtx.destination);
-      src.start();
-      ambientNode = src;
-      statusEl.textContent = "မိုးသံ ဖွင့်ထားပါသည်။";
+    $("saveSettingsBtn").onclick = saveSettings;
+    $("clearKeyBtn").onclick = () => {
+      $("elevenKey").value = "";
+      saveSettings();
     };
+    $("playBtn").onclick = () => playLines(splitSentences($("storyInput").value));
+    $("testOneBtn").onclick = () => {
+      const lines = splitSentences($("storyInput").value);
+      if (lines.length) playLines([lines[0]]);
+    };
+    $("pauseBtn").onclick = () => {
+      if (!state.playing) return;
+      state.paused = !state.paused;
+      $("pauseBtn").textContent = state.paused ? "ဆက်ဖတ်" : "ခဏရပ်";
+      setStatus(state.paused ? "ခဏရပ်ထားသည်။" : "ဆက်ဖတ်နေသည်။");
+    };
+    $("stopBtn").onclick = stopPlayback;
+    $("genGeminiBtn").onclick = generateGeminiStory;
 
-    renderLines(splitSentences(storyEl.value), -1);
+    document.querySelectorAll("[data-amb]").forEach((btn) => {
+      btn.onclick = () => toggleAmbient(btn.dataset.amb, btn);
+    });
+
+    loadSettings();
+    $("storyInput").value = SAMPLES[0].text;
+    renderKaraoke(splitSentences(SAMPLES[0].text), -1);
   </script>
 </body>
 </html>
