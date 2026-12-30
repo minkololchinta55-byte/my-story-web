@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI ပုံပြင်ပြောသူ Studio</title>
+  <style>
+    :root {
+      --bg: #0b0e1a;
+      --panel: #13182b;
+      --panel-2: #1a213b;
+      --text: #eef2ff;
+      --muted: #9aa5c7;
+      --accent: #7c5cff;
+      --accent-2: #22d3ee;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Myanmar", sans-serif;
+      background: radial-gradient(circle at top, #1b1840, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      line-height: 1.35;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 2px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    textarea, select, input {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 170px; line-height: 1.7; resize: vertical; }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+      flex: 1 1 auto;
+    }
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), #5b8def);
+      border: none;
+      font-weight: 600;
+    }
+    .status {
+      font-size: 0.85rem;
+      color: var(--accent-2);
+      margin-top: 8px;
+      min-height: 1.2em;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .hidden { display: none; }
+    .lines {
+      display: grid;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .line {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.03);
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+    .line.active {
+      background: rgba(124, 92, 255, 0.22);
+      color: var(--text);
+      border-left: 3px solid var(--accent-2);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card header">
+      <div>
+        <h1>AI ပုံပြင်ပြောသူ Studio</h1>
+        <div class="sub">ကိုယ်ပိုင် Web (GitHub Pages Ready)</div>
+      </div>
+      <button id="toggleSettings" type="button" style="flex:0 0 auto;">TTS ဆက်တင်</button>
+    </div>
+
+    <div class="card">
+      <label for="storyText">ဇာတ်လမ်းစာသား</label>
+      <textarea id="storyText">မိုးစက်လေးတွေ တဖျောက်ဖျောက်ကျနေတဲ့ ညတစ်ညမှာ လမ်းမီးရောင်အောက်က လက်ဖက်ရည်ဆိုင်လေးထဲမှာ လူငယ်လေးတစ်ယောက် ထိုင်နေတယ်။ သူ့ရှေ့က စာအုပ်ဟောင်းလေးကို ဖွင့်လိုက်တဲ့အခါ အတိတ်က အမှတ်တရတွေက အသံတစ်ခုလို ပြန်ပေါ်လာခဲ့တယ်။</textarea>
+
+      <div class="row">
+        <button id="playBtn" class="primary" type="button">ဖတ်မည်</button>
+        <button id="pauseBtn" type="button">ခေတ္တရပ်</button>
+        <button id="stopBtn" type="button">ရပ်မည်</button>
+        <button id="ambientBtn" type="button">မိုးသံ (Ambient)</button>
+      </div>
+      <div id="status" class="status">အဆင်သင့် ဖြစ်ပါပြီ။</div>
+      <div id="lines" class="lines"></div>
+    </div>
+
+    <div id="settingsCard" class="card hidden">
+      <div class="grid-2">
+        <div>
+          <label for="provider">Voice Engine</label>
+          <select id="provider">
+            <option value="auto">Auto (Browser Voice + Chime)</option>
+            <option value="elevenlabs">ElevenLabs API</option>
+          </select>
+        </div>
+        <div>
+          <label for="voiceId">ElevenLabs Voice ID</label>
+          <input id="voiceId" type="text" placeholder="ဥပမာ: 21m00Tcm4TlvDq8ikWAM" />
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <label for="apiKey">ElevenLabs API Key (Browser ထဲမှာပဲ သိမ်းမယ်)</label>
+        <input id="apiKey" type="password" placeholder="xi_... သို့မဟုတ် API Key" />
+      </div>
+      <div class="row">
+        <button id="saveSettings" class="primary" type="button">ဆက်တင် သိမ်းမည်</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const storyEl = document.getElementById("storyText");
+    const linesEl = document.getElementById("lines");
+    const statusEl = document.getElementById("status");
+    const settingsCard = document.getElementById("settingsCard");
+    const providerEl = document.getElementById("provider");
+    const apiKeyEl = document.getElementById("apiKey");
+    const voiceIdEl = document.getElementById("voiceId");
+
+    let audioCtx = null;
+    let ambientNode = null;
+    let currentAudio = null;
+    let isStopped = false;
+    let isPaused = false;
+
+    const saved = JSON.parse(localStorage.getItem("ai_story_tts") || "{}");
+    if (saved.provider) providerEl.value = saved.provider;
+    if (saved.apiKey) apiKeyEl.value = saved.apiKey;
+    if (saved.voiceId) voiceIdEl.value = saved.voiceId;
+
+    document.getElementById("toggleSettings").onclick = () => {
+      settingsCard.classList.toggle("hidden");
+    };
+
+    document.getElementById("saveSettings").onclick = () => {
+      localStorage.setItem("ai_story_tts", JSON.stringify({
+        provider: providerEl.value,
+        apiKey: apiKeyEl.value.trim(),
+        voiceId: voiceIdEl.value.trim()
+      }));
+      statusEl.textContent = "ဆက်တင်များ သိမ်းဆည်းပြီးပါပြီ။";
+    };
+
+    function splitSentences(text) {
+      return text
+        .split(/(?<=[။.!?])\s+|\n+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function renderLines(sentences, activeIndex = -1) {
+      linesEl.innerHTML = sentences.map((s, i) =>
+        `<div class="line ${i === activeIndex ? "active" : ""}">${s}</div>`
+      ).join("");
+    }
+
+    function stopAll() {
+      isStopped = true;
+      isPaused = false;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+      }
+      renderLines(splitSentences(storyEl.value), -1);
+      statusEl.textContent = "ရပ်တန့်ထားပါသည်။";
+    }
+
+    document.getElementById("stopBtn").onclick = stopAll;
+
+    document.getElementById("pauseBtn").onclick = () => {
+      if (currentAudio && !currentAudio.paused) {
+        currentAudio.pause();
+        isPaused = true;
+        statusEl.textContent = "ခေတ္တရပ်ထားပါသည်။";
+        return;
+      }
+      if (currentAudio && currentAudio.paused) {
+        currentAudio.play();
+        isPaused = false;
+        statusEl.textContent = "ဆက်လက်ဖတ်နေပါသည်။";
+        return;
+      }
+      if ("speechSynthesis" in window) {
+        if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+          window.speechSynthesis.pause();
+          statusEl.textContent = "ခေတ္တရပ်ထားပါသည်။";
+        } else if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+          statusEl.textContent = "ဆက်လက်ဖတ်နေပါသည်။";
+        }
+      }
+    };
+
+    async function speakElevenLabs(text, apiKey, voiceId) {
+      const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
+        method: "POST",
+        headers: {
+          "xi-api-key": apiKey,
+          "Content-Type": "application/json",
+          "Accept": "audio/mpeg"
+        },
+        body: JSON.stringify({
+          text,
+          model_id: "eleven_multilingual_v2"
+        })
+      });
+      if (!res.ok) throw new Error("ElevenLabs error " + res.status);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      currentAudio = new Audio(url);
+      await new Promise((resolve, reject) => {
+        currentAudio.onended = resolve;
+        currentAudio.onerror = reject;
+        currentAudio.play().catch(reject);
+      });
+      URL.revokeObjectURL(url);
+    }
+
+    function speakBrowser(text) {
+      return new Promise((resolve) => {
+        if (!("speechSynthesis" in window)) return resolve(false);
+        const voices = window.speechSynthesis.getVoices();
+        const myVoice = voices.find(v => /my|burmese/i.test(v.lang) || /my|burmese/i.test(v.name));
+        if (!myVoice) return resolve(false);
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.voice = myVoice;
+        utter.lang = myVoice.lang;
+        utter.onend = () => resolve(true);
+        utter.onerror = () => resolve(false);
+        window.speechSynthesis.speak(utter);
+      });
+    }
+
+    function playGentleChime(ms = 900) {
+      return new Promise((resolve) => {
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = 392;
+          gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.04, audioCtx.currentTime + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + ms / 1000);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + ms / 1000);
+          setTimeout(resolve, ms);
+        } catch {
+          setTimeout(resolve, ms);
+        }
+      });
+    }
+
+    document.getElementById("playBtn").onclick = async () => {
+      stopAll();
+      isStopped = false;
+      const sentences = splitSentences(storyEl.value);
+      if (!sentences.length) return;
+
+      const provider = providerEl.value;
+      const apiKey = apiKeyEl.value.trim();
+      const voiceId = voiceIdEl.value.trim() || "21m00Tcm4TlvDq8ikWAM";
+
+      for (let i = 0; i < sentences.length; i++) {
+        if (isStopped) break;
+        renderLines(sentences, i);
+        statusEl.textContent = `ဖတ်နေသည် (${i + 1}/${sentences.length})...`;
+
+        if (provider === "elevenlabs" && apiKey) {
+          try {
+            await speakElevenLabs(sentences[i], apiKey, voiceId);
+            continue;
+          } catch (err) {
+            statusEl.textContent = "ElevenLabs မရသေးပါ — Browser/Chime သို့ ပြောင်းနေသည်...";
+          }
+        }
+
+        const usedBrowser = await speakBrowser(sentences[i]);
+        if (!usedBrowser && !isStopped) {
+          statusEl.textContent = "မြန်မာ Voice Pack မရှိသေးပါ — Chime Mode ဖြင့် ပြနေသည်...";
+          await playGentleChime(Math.min(2200, Math.max(900, sentences[i].length * 35)));
+        }
+      }
+
+      if (!isStopped) {
+        renderLines(sentences, -1);
+        statusEl.textContent = "ဖတ်ပြီးပါပြီ။";
+      }
+    };
+
+    document.getElementById("ambientBtn").onclick = () => {
+      if (ambientNode) {
+        ambientNode.stop();
+        ambientNode = null;
+        statusEl.textContent = "မိုးသံ ပိတ်လိုက်ပါပြီ။";
+        return;
+      }
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const bufferSize = audioCtx.sampleRate * 2;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = buffer;
+      src.loop = true;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 900;
+
+      const gain = audioCtx.createGain();
+      gain.gain.value = 0.05;
+
+      src.connect(filter).connect(gain).connect(audioCtx.destination);
+      src.start();
+      ambientNode = src;
+      statusEl.textContent = "မိုးသံ ဖွင့်ထားပါသည်။";
+    };
+  </script>
+</body>
+</html>
