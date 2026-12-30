@@ -13,7 +13,7 @@
       --muted: #9aa5c7;
       --accent: #7c5cff;
       --accent-2: #22d3ee;
-      --border: rgba(255, 255, 255, 0.12);
+      --border: rgba(255, 255, 255, 0.14);
     }
     * { box-sizing: border-box; }
     body {
@@ -68,8 +68,9 @@
       padding: 10px 12px;
       font-size: 0.95rem;
       font-family: inherit;
+      line-height: 1.5;
     }
-    textarea { min-height: 170px; line-height: 1.7; resize: vertical; }
+    textarea { min-height: 165px; line-height: 1.75; resize: vertical; }
     .row {
       display: flex;
       flex-wrap: wrap;
@@ -81,11 +82,16 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 0.9rem;
+      padding: 11px 14px;
+      min-height: 44px;
+      line-height: 1.25;
+      font-size: 0.92rem;
       cursor: pointer;
       white-space: nowrap;
       flex: 1 1 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     button.primary {
       background: linear-gradient(135deg, var(--accent), #5b8def);
@@ -93,10 +99,11 @@
       font-weight: 600;
     }
     .status {
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       color: var(--accent-2);
-      margin-top: 8px;
-      min-height: 1.2em;
+      margin-top: 10px;
+      min-height: 1.4em;
+      line-height: 1.5;
     }
     .grid-2 {
       display: grid;
@@ -107,19 +114,19 @@
     .hidden { display: none; }
     .lines {
       display: grid;
-      gap: 6px;
-      margin-top: 10px;
+      gap: 8px;
+      margin-top: 12px;
     }
     .line {
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(255,255,255,0.03);
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.04);
       color: var(--muted);
-      font-size: 0.92rem;
-      line-height: 1.6;
+      font-size: 0.95rem;
+      line-height: 1.7;
     }
     .line.active {
-      background: rgba(124, 92, 255, 0.22);
+      background: rgba(124, 92, 255, 0.24);
       color: var(--text);
       border-left: 3px solid var(--accent-2);
     }
@@ -130,9 +137,30 @@
     <div class="card header">
       <div>
         <h1>AI ပုံပြင်ပြောသူ Studio</h1>
-        <div class="sub">ကိုယ်ပိုင် Web (GitHub Pages Ready)</div>
+        <div class="sub">ကိုယ်ပိုင် Web — minkololchinta55-byte</div>
       </div>
-      <button id="toggleSettings" type="button" style="flex:0 0 auto;">TTS ဆက်တင်</button>
+      <button id="toggleSettings" type="button" style="flex:0 0 auto;">ဆက်တင်များ</button>
+    </div>
+
+    <div class="card">
+      <div class="grid-2" style="margin-top:0;">
+        <div>
+          <label for="genre">ဇာတ်လမ်းအမျိုးအစား</label>
+          <select id="genre">
+            <option value="အိပ်ရာဝင်ပုံပြင်">အိပ်ရာဝင်ပုံပြင်</option>
+            <option value="လျှို့ဝှက်ဆန်းကြယ်">လျှို့ဝှက်ဆန်းကြယ်</option>
+            <option value="စွန့်စားခန်း">စွန့်စားခန်း</option>
+            <option value="အချစ်နှင့် အမှတ်တရ">အချစ်နှင့် အမှတ်တရ</option>
+          </select>
+        </div>
+        <div>
+          <label for="topic">ဇာတ်လမ်းခေါင်းစဉ် / အကြောင်းအရာ</label>
+          <input id="topic" type="text" placeholder="ဥပမာ: မိုးညက လက်ဖက်ရည်ဆိုင်" />
+        </div>
+      </div>
+      <div class="row">
+        <button id="genBtn" type="button">Gemini ဖြင့် ဇာတ်လမ်းရေးမည်</button>
+      </div>
     </div>
 
     <div class="card">
@@ -143,14 +171,14 @@
         <button id="playBtn" class="primary" type="button">ဖတ်မည်</button>
         <button id="pauseBtn" type="button">ခေတ္တရပ်</button>
         <button id="stopBtn" type="button">ရပ်မည်</button>
-        <button id="ambientBtn" type="button">မိုးသံ (Ambient)</button>
+        <button id="ambientBtn" type="button">မိုးသံ</button>
       </div>
       <div id="status" class="status">အဆင်သင့် ဖြစ်ပါပြီ။</div>
       <div id="lines" class="lines"></div>
     </div>
 
     <div id="settingsCard" class="card hidden">
-      <div class="grid-2">
+      <div class="grid-2" style="margin-top:0;">
         <div>
           <label for="provider">Voice Engine</label>
           <select id="provider">
@@ -163,9 +191,15 @@
           <input id="voiceId" type="text" placeholder="ဥပမာ: 21m00Tcm4TlvDq8ikWAM" />
         </div>
       </div>
-      <div style="margin-top:10px;">
-        <label for="apiKey">ElevenLabs API Key (Browser ထဲမှာပဲ သိမ်းမယ်)</label>
-        <input id="apiKey" type="password" placeholder="xi_... သို့မဟုတ် API Key" />
+      <div class="grid-2">
+        <div>
+          <label for="elevenKey">ElevenLabs API Key</label>
+          <input id="elevenKey" type="password" placeholder="ElevenLabs API Key" />
+        </div>
+        <div>
+          <label for="geminiKey">Gemini API Key (ဇာတ်လမ်းရေးရန်)</label>
+          <input id="geminiKey" type="password" placeholder="AIza..." />
+        </div>
       </div>
       <div class="row">
         <button id="saveSettings" class="primary" type="button">ဆက်တင် သိမ်းမည်</button>
@@ -179,18 +213,21 @@
     const statusEl = document.getElementById("status");
     const settingsCard = document.getElementById("settingsCard");
     const providerEl = document.getElementById("provider");
-    const apiKeyEl = document.getElementById("apiKey");
+    const elevenKeyEl = document.getElementById("elevenKey");
+    const geminiKeyEl = document.getElementById("geminiKey");
     const voiceIdEl = document.getElementById("voiceId");
+    const genreEl = document.getElementById("genre");
+    const topicEl = document.getElementById("topic");
 
     let audioCtx = null;
     let ambientNode = null;
     let currentAudio = null;
     let isStopped = false;
-    let isPaused = false;
 
-    const saved = JSON.parse(localStorage.getItem("ai_story_tts") || "{}");
+    const saved = JSON.parse(localStorage.getItem("ai_story_studio_v2") || "{}");
     if (saved.provider) providerEl.value = saved.provider;
-    if (saved.apiKey) apiKeyEl.value = saved.apiKey;
+    if (saved.elevenKey) elevenKeyEl.value = saved.elevenKey;
+    if (saved.geminiKey) geminiKeyEl.value = saved.geminiKey;
     if (saved.voiceId) voiceIdEl.value = saved.voiceId;
 
     document.getElementById("toggleSettings").onclick = () => {
@@ -198,9 +235,10 @@
     };
 
     document.getElementById("saveSettings").onclick = () => {
-      localStorage.setItem("ai_story_tts", JSON.stringify({
+      localStorage.setItem("ai_story_studio_v2", JSON.stringify({
         provider: providerEl.value,
-        apiKey: apiKeyEl.value.trim(),
+        elevenKey: elevenKeyEl.value.trim(),
+        geminiKey: geminiKeyEl.value.trim(),
         voiceId: voiceIdEl.value.trim()
       }));
       statusEl.textContent = "ဆက်တင်များ သိမ်းဆည်းပြီးပါပြီ။";
@@ -221,7 +259,6 @@
 
     function stopAll() {
       isStopped = true;
-      isPaused = false;
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       if (currentAudio) {
         currentAudio.pause();
@@ -234,16 +271,14 @@
     document.getElementById("stopBtn").onclick = stopAll;
 
     document.getElementById("pauseBtn").onclick = () => {
-      if (currentAudio && !currentAudio.paused) {
-        currentAudio.pause();
-        isPaused = true;
-        statusEl.textContent = "ခေတ္တရပ်ထားပါသည်။";
-        return;
-      }
-      if (currentAudio && currentAudio.paused) {
-        currentAudio.play();
-        isPaused = false;
-        statusEl.textContent = "ဆက်လက်ဖတ်နေပါသည်။";
+      if (currentAudio) {
+        if (!currentAudio.paused) {
+          currentAudio.pause();
+          statusEl.textContent = "ခေတ္တရပ်ထားပါသည်။";
+        } else {
+          currentAudio.play();
+          statusEl.textContent = "ဆက်လက်ဖတ်နေပါသည်။";
+        }
         return;
       }
       if ("speechSynthesis" in window) {
@@ -280,6 +315,7 @@
         currentAudio.play().catch(reject);
       });
       URL.revokeObjectURL(url);
+      currentAudio = null;
     }
 
     function speakBrowser(text) {
@@ -325,7 +361,7 @@
       if (!sentences.length) return;
 
       const provider = providerEl.value;
-      const apiKey = apiKeyEl.value.trim();
+      const apiKey = elevenKeyEl.value.trim();
       const voiceId = voiceIdEl.value.trim() || "21m00Tcm4TlvDq8ikWAM";
 
       for (let i = 0; i < sentences.length; i++) {
@@ -337,8 +373,8 @@
           try {
             await speakElevenLabs(sentences[i], apiKey, voiceId);
             continue;
-          } catch (err) {
-            statusEl.textContent = "ElevenLabs မရသေးပါ — Browser/Chime သို့ ပြောင်းနေသည်...";
+          } catch {
+            statusEl.textContent = "ElevenLabs မရသေးပါ — Auto သို့ ပြောင်းနေသည်...";
           }
         }
 
@@ -352,6 +388,32 @@
       if (!isStopped) {
         renderLines(sentences, -1);
         statusEl.textContent = "ဖတ်ပြီးပါပြီ။";
+      }
+    };
+
+    document.getElementById("genBtn").onclick = async () => {
+      const key = geminiKeyEl.value.trim();
+      if (!key) {
+        settingsCard.classList.remove("hidden");
+        statusEl.textContent = "ဆက်တင်များထဲမှာ Gemini API Key ထည့်ပေးပါ။";
+        return;
+      }
+      statusEl.textContent = "Gemini ဖြင့် ဇာတ်လမ်းရေးနေပါသည်...";
+      const prompt = `မြန်မာဘာသာဖြင့် ${genreEl.value} ဇာတ်လမ်းတိုတစ်ပုဒ် ရေးပေးပါ။ ခေါင်းစဉ်/အကြောင်းအရာ: ${topicEl.value.trim() || "ညမိုးရွာထဲက ခရီးသွား"}။ စာပိုဒ် ၃-၄ ပိုဒ်ခန့်၊ နားထောင်ကောင်းအောင် ရေးပါ။`;
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error("No text");
+        storyEl.value = text.trim();
+        renderLines(splitSentences(storyEl.value), -1);
+        statusEl.textContent = "ဇာတ်လမ်း ရေးပြီးပါပြီ။";
+      } catch {
+        statusEl.textContent = "Gemini API Key သို့မဟုတ် ကွန်ရက်ကို ပြန်စစ်ပေးပါ။";
       }
     };
 
@@ -384,6 +446,8 @@
       ambientNode = src;
       statusEl.textContent = "မိုးသံ ဖွင့်ထားပါသည်။";
     };
+
+    renderLines(splitSentences(storyEl.value), -1);
   </script>
 </body>
 </html>
